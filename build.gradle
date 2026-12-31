@@ -1,0 +1,58 @@
+import java.security.MessageDigest
+plugins { id 'java' }
+version = '1.0.3'
+
+// Compile directly in the production Ornithe Calamus Gen 2 namespace.
+// All external inputs including the vanilla client are kept out of the mod jar.
+def downloads = [
+    'authlib.jar': ['https://libraries.minecraft.net/com/mojang/authlib/1.5.21/authlib-1.5.21.jar','ce7a9c86ebebf30b89929026f4a0a3c58ce0f4d47937d6dc086ae4fd0c77544a'],
+    'mc.jar': ['https://launcher.mojang.com/v1/objects/3870888a6c3d349d3771a3e9d16c9bf5e076b908/client.jar', '14f0d96d1a56fb4f5c3b2233d00699525893fe5ce3dcf181e7de59120595d298'],
+    'calamus.jar': ['https://maven.ornithemc.net/releases/net/ornithemc/calamus-intermediary-gen2/1.8.9/calamus-intermediary-gen2-1.8.9-v2.jar', '45552a6227c40bbd172c2b33c2130365c0c155baaef906a19e4ad313fdc88a25'],
+    'tiny.jar': ['https://maven.fabricmc.net/net/fabricmc/tiny-remapper/0.11.2/tiny-remapper-0.11.2-fat.jar', '0376b17b92f858956e018da672affb5485c18085db681f9547664996e82b6688'],
+    'loader.jar': ['https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar', 'd0c5a082e07410aaff9de7ab196aa6b4236002870f9ba3ad5c1260fcce5110ad'],
+    'mixin.jar': ['https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar', '03f0065023bfc3045d71bfb99872451d9ad5a0800a5a0dac34ab8c7d5c134f5d'],
+]
+def cache = file('.gradle/fakestar')
+def mapped = file('build/client-intermediary.jar')
+tasks.register('prepareClient') {
+    inputs.property('downloads', downloads)
+    outputs.file(mapped)
+    outputs.file(new File(cache,'extras.jar'))
+    outputs.files(downloads.keySet().collect {new File(cache,it)})
+    doLast {
+        cache.mkdirs()
+        mapped.parentFile.mkdirs()
+        downloads.each { name, spec ->
+            def dest = new File(cache,name)
+            def valid = { dest.exists() && MessageDigest.getInstance('SHA-256').digest(dest.bytes).encodeHex().toString()==spec[1] }
+            if (!valid()) {
+                if (gradle.startParameter.offline) throw new GradleException("Missing or invalid cached file: $name")
+                providers.exec {
+                    commandLine 'curl','-fsSL','--retry','3',spec[0],'-o',dest.absolutePath
+                }.result.get().assertNormalExitValue()
+                if (!valid()) throw new GradleException("SHA-256 mismatch: $name")
+            }
+        }
+        def mappings = new File(cache,'calamus.tiny')
+        mappings.bytes = zipTree(new File(cache,'calamus.jar')).matching { include 'mappings/mappings.tiny' }.singleFile.bytes
+        new File(cache,'extras.jar').bytes = zipTree(new File(cache,'loader.jar')).matching { include 'META-INF/jars/mixinextras-fabric-0.5.5.jar' }.singleFile.bytes
+        mapped.delete()
+        providers.exec {
+            commandLine new File(System.getProperty('java.home'),'bin/java').absolutePath,'-jar',new File(cache,'tiny.jar'),new File(cache,'mc.jar'),mapped,mappings,'official','intermediary'
+        }.result.get().assertNormalExitValue()
+    }
+}
+dependencies { compileOnly files(mapped,new File(cache,'authlib.jar'),new File(cache,'loader.jar'),new File(cache,'mixin.jar'),new File(cache,'extras.jar')) }
+compileJava.dependsOn prepareClient
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 8
+    options.compilerArgs += ['-proc:none']
+}
+tasks.register('checkStars',JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'fakestar.Tests'
+}
+check.dependsOn checkStars
+test { exclude '**/Tests.class'; dependsOn checkStars }

@@ -1,0 +1,10 @@
+{
+ "schemaVersion":1,
+ "id":"fakestar",
+ "version":"1.0.3",
+ "name":"FakeStar",
+ "description":"Local Bed Wars prestige display for Ornithe Calamus Gen 2.",
+ "environment":"client",
+ "mixins":["fakestar.mixins.json"],
+ "depends":{"minecraft":"1.8.9","fabricloader":">=0.18.4","java":">=8"}
+}

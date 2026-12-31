@@ -1,0 +1,47 @@
+Starting a Gradle Daemon, 1 incompatible and 6 stopped Daemons could not be reused, use --status for details
+> Task :clean
+> Task :prepareClient
+
+> Task :compileJava
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+3 warnings
+
+> Task :processResources
+> Task :classes
+> Task :jar
+> Task :assemble
+
+> Task :compileTestJava
+warning: [options] source value 8 is obsolete and will be removed in a future release
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+3 warnings
+
+> Task :processTestResources NO-SOURCE
+> Task :testClasses
+
+> Task :checkStars
+All 1,000,000 levels, display cases, commands and persistence passed.
+
+> Task :test NO-SOURCE
+> Task :check
+> Task :build
+
+[Incubating] Problems report is available at: file://<workspace>/Star103/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 39s
+7 actionable tasks: 7 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html
+handler$zza000$fakestar$chat
+localvar$zzb000$fakestar$display
+modifyExpressionValue$zzd000$fakestar$number
+modifyExpressionValue$zzc000$fakestar$row
+modifyExpressionValue$zzd000$fakestar$visible
+wrapMethod$zze000$fakestar$tab
+Loading tomeko.hyinfo.stats.HypixelStatsFetcher
+Loading org.polyfrost.vanillahud.hud.ExperienceLevelHud
+Loading org.polyfrost.vanillahud.hud.TabListHud
+HYINFO COPY VERIFIED
+HOOKS VERIFIED

@@ -1,0 +1,8 @@
+{
+ "required":true,
+ "minVersion":"0.8",
+ "package":"fakestar.mixin",
+ "compatibilityLevel":"JAVA_8",
+ "client":["ScreenMixin","TextMixin","SidebarMixin","HotbarMixin","TabMixin","HyInfoMixin","HudTabMixin","HudLevelMixin"],
+ "injectors":{"defaultRequire":1}
+}

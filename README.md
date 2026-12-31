@@ -1,4 +1,4 @@
-# FakeStar 1.0.3 for OneClient
+# FakeStar 1.0.0 for OneClient
 
 For Minecraft Java 1.8.9, Ornithe Calamus Gen 2, Java 25. Built with Fabric Loader 0.20.1. This edition is incompatible with Gen 1.
 
